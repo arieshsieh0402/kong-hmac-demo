@@ -1,0 +1,86 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Kong HMAC Auth Demo",
+    "description": "Demo collection for Kong HMAC-SHA256 authentication. Includes a Pre-request Script that auto-generates the HMAC signature using the Date header.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "kong_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "hmac_username",
+      "value": "demo-user",
+      "type": "string"
+    },
+    {
+      "key": "hmac_secret",
+      "value": "demo-secret-key-12345",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET Hello API",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const username = pm.collectionVariables.get('hmac_username');",
+              "const secret = pm.collectionVariables.get('hmac_secret');",
+              "",
+              "const date = new Date().toUTCString();",
+              "",
+              "const signingString = `date: ${date}`;",
+              "",
+              "const signature = CryptoJS.HmacSHA256(signingString, secret);",
+              "const signatureBase64 = CryptoJS.enc.Base64.stringify(signature);",
+              "",
+              "const authHeader = `hmac username=\"${username}\", algorithm=\"hmac-sha256\", headers=\"date\", signature=\"${signatureBase64}\"`;",
+              "",
+              "pm.request.headers.add({ key: 'Date', value: date });",
+              "pm.request.headers.add({ key: 'Authorization', value: authHeader });"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response has message field', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('message');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{kong_url}}/api/hello",
+          "host": [
+            "{{kong_url}}"
+          ],
+          "path": [
+            "api",
+            "hello"
+          ]
+        },
+        "description": "Calls GET /api/hello through Kong with HMAC-SHA256 authentication. The Pre-request Script automatically generates the Date header and Authorization header with the HMAC signature."
+      },
+      "response": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Claude Code
+.claude/
+
+# Node.js
+node_modules/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Local environment overrides
+docker-compose.override.yml
+.env

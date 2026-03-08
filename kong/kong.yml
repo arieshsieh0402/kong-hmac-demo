@@ -1,0 +1,30 @@
+_format_version: "3.0"
+
+services:
+  - name: demo-service
+    url: http://backend:3000
+    routes:
+      - name: demo-route
+        paths:
+          - /api
+        strip_path: false
+    plugins:
+      - name: hmac-auth
+        config:
+          algorithms:
+            - hmac-sha256
+          enforce_headers:
+            - date
+          clock_skew: 300
+      - name: http-log
+        config:
+          http_endpoint: http://elasticsearch:9200/kong-logs/_doc
+          method: POST
+          timeout: 1000
+          keepalive: 1000
+
+consumers:
+  - username: demo-user
+    hmacauth_credentials:
+      - username: demo-user
+        secret: demo-secret-key-12345
